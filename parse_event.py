@@ -197,13 +197,14 @@ def convert_3to4(event_line):
         elif givetype==0x68:
             print(f"QUEST FLAG GIVEN!? item: {giveitem}")
 
-    elif event_line.opcode==0x0F: #setchar
-        #mm3 arg 09 should be for learn which is 06 in xeen
-        if event_line.raw_args[0]==0x09:
-            args_copy = bytearray(event_line.raw_args)
-            args_copy[0] = 0x06
-            event_line.raw_args = bytes(args_copy)
-            modified = True
+    # elif event_line.opcode==0x0F: #setchar
+    #     #mm3 arg 09 should be for learn which is 06 in xeen
+    #     #this breaks only in dos?
+    #     if event_line.raw_args[0]==0x09:
+    #         args_copy = bytearray(event_line.raw_args)
+    #         args_copy[0] = 0x06
+    #         event_line.raw_args = bytes(args_copy)
+    #         modified = True
 
     elif event_line.opcode==0x11:
         #MM3 ID type shop (0:bank/1:blacksmith/2:magicguild/3:inn/4:pub/5:temple/6:training)
@@ -269,6 +270,11 @@ def convert_3to4(event_line):
                 args_copy[1]=1
                 event_line.raw_args = bytes(args_copy)
                 modified = True
+
+    elif event_line.opcode==0x21:
+        #mm3 opcode 21 seems like a give (NOT RndDamage!!)
+        event_line.opcode = 0x26
+        modified = True
 
             
 

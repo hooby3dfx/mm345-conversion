@@ -325,10 +325,10 @@ Gameplay items:
 -healthbar/attack icn sprite randomly incorrect ⚠️
 -wildabar cavern skull monster freeze on attack ✅
 -ground sprites - snow/sand ground sprite showing as road (frozen isles) ✅
--gong object sprite swap ⚠️
+-gong object sprite swap ✅
 -ring item coming as cape ⚠️
 -some scripts not giving item (ex temple of moo skeletons) [seems like spells]
--some scripts giving wrong effect (well near fountain head) ⚠️
+-some scripts giving wrong effect (well near fountain head) ✅
 
 
 Crashes (DOS):

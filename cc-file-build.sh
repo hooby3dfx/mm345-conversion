@@ -58,5 +58,6 @@ read ans
 #copy CC file to game dir
 echo copying CC file to game dir
 cp $repack_dir/${base_game}.CC ~/Games/dosc/wox/${base_game}.CC 
+cp $repack_dir/${base_game}.CC ~/Games/dosc/wox/TERRA.CC 
 
 echo all done! have fun

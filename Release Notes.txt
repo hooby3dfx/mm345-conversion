@@ -1,6 +1,13 @@
 Release Notes
 =============
 
+v0.03 Major upgrade "80%"
+
+Whats new:
+-Significant quality/completeness; fixed various missing or incorrect graphics
+-Music
+
+
 
 v0.02 Major upgrade
 

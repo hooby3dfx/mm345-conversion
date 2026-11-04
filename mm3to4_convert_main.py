@@ -14,6 +14,7 @@ from hashFileName import hash_file_name_mm4
 from sprite_inspect import inspect_sprite
 from parse_monsters import parse_monsters
 from mm3to4_music_convert4 import convert_m_file
+from mm3to4_sound_convert import raw_to_voc
 
 '''
 OK so here we go.
@@ -270,7 +271,7 @@ def convert_maps(in_dir, out_dir):
 
 MM3_OBJ_SPRITE_NAMES = [
 	'ALTRBALL','ALTRCUP','ALTRGEM','ALTRHEAD','BLKBOX','BONES','CAULDRON','CRYSTALS',
-	'DESK','DESK','FLRBEAM','FLRELEC','FLRLEVR','FLRSAFE','FLRSPER','GONG','HORSE',
+	'DESK','FLRBEAM','FLRELEC','FLRLEVR','FLRSAFE','FLRSPER','GONG','HEAD','HORSE',
 	'HOURGLAS','IRONCHST','LION','LEATHSAC','MERMAID','MONSTER','ORNTBOX','PENDLM',
 	'PIT','POOLR','POOLG','RIP','SEAHRS1','SHAKLE','SIGNPOST','SKULPOST',
 	'STONCOFN','THRONE','TRAPDOOR','TRSRPILE','WARRIOR','WDNCHST','WHRLPOOL','WOODCFN',
@@ -417,7 +418,7 @@ MM3TO4_OUTDOOR_SURFACE = [
 	('desert.vga','DESERT.SRF'),
 	('dirt.vga','DIRT.SRF'),
 	# ('','DWATER.SRF'),
-	# ('swamp.vga','DWATER.SRF'),#deep water
+	('swamp.vga','DWATER.SRF'),#deep/tricky water
 	('grass.vga','GRASS.SRF'),
 	('lava.vga','LAVA.SRF'),
 	('road.vga','ROAD.SRF'),
@@ -1253,6 +1254,16 @@ def convert_media(in_dir, out_dir):
 		copy_file(out_dir+"/"+mm4_song, out_dir+"/"+mm4_hash)
 
 
+	sound_map = [
+		("s1.s", "CRODO1.VOC"),
+		("s2.s", "CRODO2.VOC"),
+	]
+	for sound in sound_map:
+		mm3_sound = sound[0]
+		mm4_sound = sound[1]
+		mm4_hash = hash_filename(mm4_sound)
+		raw_to_voc(in_dir+"/"+mm3_sound, out_dir+"/"+mm4_sound)
+		copy_file(out_dir+"/"+mm4_sound, out_dir+"/"+mm4_hash)
 
 
 def convert_all(in_dir, out_dir):
