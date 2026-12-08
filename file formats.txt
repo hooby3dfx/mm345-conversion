@@ -264,6 +264,25 @@ qnotes.bin layout:
 mm3: 19 quests + 66 coraks
 
 
+Default save files (characters, inventory, etc):
+-MM3: 
+	out0.spl~out3.spl (4 save game blocks)
+-MM4/MM5: 
+	OUT0.SPL~OUT5.SPL (6 save game blocks)
+
+blocks are a split CC file containing: 
+MAZE.NAM (Hash: 51272), MAZE.CHR (Hash: 54817), MAZE.PTY (Hash: 61020)
+unpacked as "s_"
+
+CHR file format is almost the same.
+Xeen is 354 per char, MM3 is 303.
+MM3 -> Xeen:
+	set xeen_side to 3! @ 0x12
+	same until items
+	take first 24 items, then insert blanks for next 12 (+48 bytes @ 0x106)
+	dont keep spells/awards (put zeroes, 103 bytes)
+	insert byte at 0x155 (+1 byte)
+	insert 2 bytes at 0x160  (+2 bytes)
 
 
 HUD
@@ -308,7 +327,7 @@ Progress notes:
 -Interlocking mazes ✅
 -UI images like backgrounds for menus ⚠️
 -pow13948.icn (temple of moo) ✅ (due to missing monster id)
--for now all sprites not animated (DARK.DAT)
+-for now all sprites not animated (DARK.DAT) ⚠️
 
 
 

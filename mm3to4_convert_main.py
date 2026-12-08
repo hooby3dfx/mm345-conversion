@@ -15,6 +15,7 @@ from sprite_inspect import inspect_sprite
 from parse_monsters import parse_monsters
 from mm3to4_music_convert4 import convert_m_file
 from mm3to4_sound_convert import raw_to_voc
+from mm4_sprite_parse2 import parse_sprite2
 
 '''
 OK so here we go.
@@ -307,6 +308,10 @@ def convert_sprites(in_dir, out_dir):
 	mm4_hash = hash_filename("DARK.PAL")
 	copy_file(out_dir+"/"+pal_name, out_dir+"/"+mm4_hash)
 
+	# https://xeen.fandom.com/wiki/CLOUDS.DAT_File
+	#121*12=1492
+	sprite_dat_data = bytearray(1452)
+
 	#object sprites
 	for i in range(len(MM3_OBJ_SPRITE_NAMES)):
 		mm3_obj = MM3_OBJ_SPRITE_NAMES[i]+".pic"
@@ -314,11 +319,26 @@ def convert_sprites(in_dir, out_dir):
 		mm4_hash = hash_filename(mm4_obj)
 
 		mm3_frame_ct = inspect_sprite(in_dir+"/"+mm3_obj, True)
-		mm4_frame_ct = inspect_sprite("ext_cld"+"/"+mm4_hash, True)
+		mm4_frame_ct = None #inspect_sprite("ext_cld"+"/"+mm4_hash, True)
 		if not mm4_frame_ct:
 			# mm4_frame_ct = 3
 			if mm3_obj == "TOWN.pic":
 				mm4_frame_ct = 3
+
+		#for now populate the dat file with first frame as 0, last frame max 
+		sprite_dat_data[i*12+0]=0
+		sprite_dat_data[i*12+1]=0
+		sprite_dat_data[i*12+2]=0
+		sprite_dat_data[i*12+3]=0
+		sprite_dat_data[i*12+4]=0
+		sprite_dat_data[i*12+5]=0
+		sprite_dat_data[i*12+6]=0
+		sprite_dat_data[i*12+7]=0
+		sprite_dat_data[i*12+8]=mm3_frame_ct-1
+		sprite_dat_data[i*12+9]=mm3_frame_ct-1
+		sprite_dat_data[i*12+10]=mm3_frame_ct-1
+		sprite_dat_data[i*12+11]=mm3_frame_ct-1
+
 
 		print(f"converting obj sprite {mm3_obj} ({mm3_frame_ct} frames) to {mm4_obj} ({mm4_frame_ct} frames) [{mm4_hash}]")
 
@@ -345,12 +365,21 @@ def convert_sprites(in_dir, out_dir):
 	# generate object sprite dat file
 	# https://xeen.fandom.com/wiki/CLOUDS.DAT_File
 	# TODO enter correct values
-	sprite_dat_mm4 = f"DARK.DAT"
+
+	#front-left-back-right
+	#4b 1st frame
+	#4b horizontal flip
+	#4b last frame
+
+	sprite_dat_mm4 = f"CLOUDS.DAT" #d_23180
 	mm4_hash = hash_filename(sprite_dat_mm4)
-	sprite_dat_data = bytearray(1452)
-	with open(out_dir+"/"+sprite_dat_mm4, 'wb') as dest:
+	sprite_dat_mm5 = f"DARK.DAT" #d_18562
+	mm5_hash = hash_filename(sprite_dat_mm5)
+
+	with open(out_dir+"/"+sprite_dat_mm5, 'wb') as dest:
 		dest.write(sprite_dat_data)
-	copy_file(out_dir+"/"+sprite_dat_mm4, out_dir+"/"+mm4_hash)
+	copy_file(out_dir+"/"+sprite_dat_mm5, out_dir+"/"+mm5_hash)
+
 
 
 	#monster sprites
@@ -936,13 +965,16 @@ def convert_meta_data(in_dir, out_dir):
 	#stats
 	#MAE.XEN, SPELLS.XEN
 
+	#default party/hirelines
+
+
 
 
 
 MM3_FACE_SPRITE_NAMES = [
 	'human1.fac','human2.fac','human3.fac','human4.fac',
-	'dwarf1.fac','dwarf2.fac','dwarf3.fac','dwarf4.fac',
 	'elf1.fac','elf2.fac','elf3.fac','elf4.fac',
+	'dwarf1.fac','dwarf2.fac','dwarf3.fac','dwarf4.fac',
 	'gnome1.fac','gnome2.fac','gnome3.fac','gnome4.fac',
 	'horc1.fac','horc2.fac','horc3.fac','horc4.fac',
 
@@ -991,7 +1023,7 @@ def convert_2d_graphics(in_dir, out_dir):
 	#character portraits (24)
 	#in: human1.fac (32x32)
 	#out: CHAR01.FAC (32x32)
-	for i in range(24):
+	for i in range(30):
 		mm3_fac = MM3_FACE_SPRITE_NAMES[i]
 		mm4_fac = f"CHAR{(i+1):02}.FAC"
 		mm4_hash = hash_filename(mm4_fac)
@@ -1045,6 +1077,27 @@ def convert_2d_graphics(in_dir, out_dir):
 	mm4_hash = hash_filename(mm4_dice)
 	convert_sprite_3to4(in_dir+"/"+mm3_dice, out_dir+"/"+mm4_dice)
 	copy_file(out_dir+"/"+mm4_dice, out_dir+"/"+mm4_hash)
+
+	#brd/border
+	#fecp.brd resistance indicators
+	#border.icn
+
+	#mm4 files to convert palettes on
+	MM4_PALETTE_SWAP_FILES = [
+		"BLESS.ICN",
+		# "EQUIP.ICN",
+		"FECP.BRD",
+		
+		"TOWN.TIL",
+		"OUTDOOR.TIL",
+	]
+	for i in range(len(MM4_PALETTE_SWAP_FILES)):
+		mm4_hash = hash_filename(MM4_PALETTE_SWAP_FILES[i])
+		copy_file("ext_cld"+"/"+mm4_hash, out_dir+"/"+MM4_PALETTE_SWAP_FILES[i])
+		#def parse_sprite2(filepath, out_path, src_pal="mm4", dst_pal="mm3", is_mm3=False, remap_output=None):
+		parse_sprite2(out_dir+"/"+MM4_PALETTE_SWAP_FILES[i], None, src_pal="mm4", dst_pal="mm3", remap_output=out_dir+"/"+mm4_hash)
+
+
 
 
 
@@ -1254,6 +1307,7 @@ def convert_media(in_dir, out_dir):
 		copy_file(out_dir+"/"+mm4_song, out_dir+"/"+mm4_hash)
 
 
+	#intro speech
 	sound_map = [
 		("s1.s", "CRODO1.VOC"),
 		("s2.s", "CRODO2.VOC"),

@@ -168,6 +168,7 @@ def parse_variable_binary(filename):
     return values_dec, values_raw
 
 #xeen format:
+#MonsterStruct::synchronize
 '''
 60 bytes per row
 

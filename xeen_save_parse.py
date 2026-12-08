@@ -39,6 +39,9 @@ def unpack_nibbles(byte_data) -> List[bool]:
 @dataclass
 class XeenPartyData:
     # save_name: str
+    party_count: int
+    real_party_count: int
+    party_members: bytes
     current_map_id: int
     party_x: int
     party_y: int
@@ -64,15 +67,18 @@ class XeenPtyParser:
         # save_name_raw = data[0x00:0x1C]
         # save_name = save_name_raw.split(b'\x00')[0].decode('ascii', errors='ignore').strip()
 
+        party_count = data[0x00]
+        real_party_count = data[0x01]
+        party_members = data[0x02:0x0A]
+
         # --- 2. PARSE LOCATION DATA ---
         # Grabbing Coordinates (Typically stored right around the game state segment)
         # Using hypothetical common Xeen engine state layout offsets:
         # (Adjust exact offsets if your specific mod offset sheet differs slightly)
-        current_map_id = data[0x0D]
-        party_x = data[0x01]
-        # print(f"{party_x}")
-        party_y = data[0x0C]
         party_direction = data[0x0A]
+        party_x = data[0x0B]
+        party_y = data[0x0C]
+        current_map_id = data[0x0D]
 
         # --- 3. PARSE ECONOMY & SUPPLIES (Unpacked via standard unsigned Int formats) ---
         # '<I' indicates Little-Endian 4-byte Unsigned Integer (uint32)
@@ -104,6 +110,9 @@ class XeenPtyParser:
 
         return XeenPartyData(
             # save_name=save_name,
+            party_count=party_count,
+            real_party_count=real_party_count,
+            party_members=party_members,
             current_map_id=current_map_id,
             party_x=party_x,
             party_y=party_y,
@@ -146,6 +155,12 @@ class XeenPtyParser:
 
     def print_party_summary(self, party_state):
         print("PARTY DATA")
+
+        print(f"Total party members: {party_state.party_count}")
+        print(f"Total REAL party members: {party_state.real_party_count}")
+        print(f"Party member IDs: {party_state.party_members}")
+        
+
         print(f"Current Position  : Map {party_state.current_map_id} at ({party_state.party_x}, {party_state.party_y})")
 
 
@@ -262,25 +277,158 @@ class XeenPtyParser:
 
 
 
-def parse_characters(chr_data):
+def parse_characters(chr_data, isMM3File=False):
     print("CHARACTER DATA")
-    for slot in range(30):
-        character = chr_data[slot*354:slot*354+354]
+    numChars = 30
+    chrLen = 354
+
+    if isMM3File:
+        chrLen = 303
+        numChars = 30
+    for slot in range(numChars):
+        character = chr_data[slot*chrLen:slot*chrLen+chrLen]
         name = character[0:16]
         if not name[0]:
             continue
+
+        print(f"character in slot {slot}:")
+
+        sex = character[0x10]
+        race = character[0x11]
+        side = character[0x12]
+        clas = character[0x13]
+        attr_might = character[0x14]
+        attr_intl = character[0x16]
+        attr_pers = character[0x18]
+        attr_endur = character[0x1A]
+        attr_spd = character[0x1C]
+        attr_accur = character[0x1E]
+        attr_luck = character[0x20]
+
+        level = struct.unpack("<H", character[0x23:0x25])[0]
+
+        birth_day = character[0x25]
+
+        skills = character[0x27:0x27+18]
+
+
+        #awards/spells overlap between mm3 and xeen
+
         awards = character[0x39:0x39+64]
         # awards_bits = unpack_bitfield_msb(awards)
         # awards_true_set = [index for index, value in enumerate(awards_bits) if value]
         awards_list = unpack_nibbles(awards)
         # print(f"len(awards_list): {len(awards_list)}")
         awards_true_set = [index for index, value in enumerate(awards_list) if value]
-        print(f"character in slot {slot}:")
+        
+        spells = character[0x79:0x79+39]
+        spells_list = unpack_nibbles(spells)
+        spells_true_set = [index for index, value in enumerate(spells_list) if value]
+
+
+        lloyds_map = character[0xA0]
+        lloyds_x = character[0xA1]
+        lloyds_y = character[0xA2]
+
+        items_len = 4*(24 if isMM3File else 36)
+        items = character[0xA6:0xA6+items_len]
+        data_pointer = 0xA6+items_len
+
+        # if not isMM3File:
+        lloyds_side = character[data_pointer]
+        data_pointer+=1
+
+        res_fire = character[data_pointer]
+        data_pointer+=2
+        res_cold = character[data_pointer]
+        data_pointer+=2
+        res_elec = character[data_pointer]
+        data_pointer+=2
+        res_pois = character[data_pointer]
+        data_pointer+=2
+        res_enrgy = character[data_pointer]
+        data_pointer+=2
+        res_mag = character[data_pointer]
+        data_pointer+=2
+
+        print(f"data_pointer after resistance: {data_pointer}")
+
+        #xeen 0x143
+        conditions = character[data_pointer:data_pointer+16]
+        data_pointer+=16
+
+        print(f"data_pointer after conditions: {data_pointer}")
+
+
+        unknown_town = struct.unpack("<H", character[data_pointer:data_pointer+2])[0]
+        data_pointer+=2
+
+        if not isMM3File:
+            #unknown byte?
+            data_pointer+=1
+
+
+        current_hp = struct.unpack("<H", character[data_pointer:data_pointer+2])[0]
+        data_pointer+=2
+
+        current_sp = struct.unpack("<H", character[data_pointer:data_pointer+2])[0]
+        data_pointer+=2
+
+        birth_year = struct.unpack("<H", character[data_pointer:data_pointer+2])[0]
+        data_pointer+=2
+
+        experience = struct.unpack("<I", character[data_pointer:data_pointer+4])[0]
+        data_pointer+=4
+
+        if not isMM3File:
+            cur_adv_spl = character[data_pointer]
+            data_pointer+=1
+            cur_comb_spl = character[data_pointer]
+            data_pointer+=1
+
+
+        print(f"data_pointer after everything: {data_pointer}")
+
+        #mm3 char struct len is 303 (0x12F)
+        #xeen char struct len is 354 (0x162)
+
+
         print(f"name: {name}")
+        print(f"sex: {sex}")
+        print(f"race: {race}")
+        print(f"side: {side}")
+        print(f"clas: {clas}")
+
+        print(f"attrs: {attr_might},{attr_intl},{attr_pers},{attr_endur},{attr_spd},{attr_accur},{attr_luck}")
+
+
+        print(f"level: {level}")
+
+        print(f"skills: {skills}")
+
         print(f"awards: {awards_true_set}")
         #47, 151: saved fountain head, skulls given to kranion
         #23: falcons guild???
         #15, 155: ravens guild, albatross guild???
+
+        print(f"spells: {spells_true_set}")
+
+        print(f"lloyds_map: {lloyds_map}")
+
+        print(f"lloyds_side: {lloyds_side}")
+
+        print(f"res: {res_fire},{res_cold},{res_elec},{res_pois},{res_enrgy},{res_mag}")
+
+        print(f"conditions: {conditions}")
+        print(f"unknown_town: {unknown_town}")
+        print(f"current_hp: {current_hp}")
+        print(f"current_sp: {current_sp}")
+
+        print(f"birth year/day: {birth_year}/{birth_day}")
+
+        print(f"experience: {experience}")
+        print(f"")
+        
 
 def parse_cc_header(cc_data):
     #2b file count; uint16
@@ -321,6 +469,11 @@ if __name__ == "__main__":
     with open(args.file, "rb") as f:
         fdata = f.read()
 
+        isMM3File = False
+        if args.file.endswith(".MM3"):
+            isMM3File = True
+
+
         file_data_start = parse_cc_header(fdata)
         file_pointer = file_data_start
         print(f"file_pointer: {file_pointer}")
@@ -331,10 +484,13 @@ if __name__ == "__main__":
         print(f"file_pointer: {file_pointer}")
 
         # sav_cc_chr_offset = 3649
-        sav_cc_chr_len = 354 * 30
+        chrLen = 354
+        if isMM3File:
+            chrLen = 303
+        sav_cc_chr_len = chrLen * 30
         chr_data = fdata[file_pointer:file_pointer+sav_cc_chr_len]
         file_pointer+=sav_cc_chr_len
-        parse_characters(chr_data)
+        parse_characters(chr_data, isMM3File)
         print(f"file_pointer: {file_pointer}")
 
         sav_cc_pty_offset = file_pointer
