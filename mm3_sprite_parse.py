@@ -371,6 +371,18 @@ if __name__ == "__main__":
     # parse_sprite("mm3out/death.vga", "test/out_mm3_wip", mode="mm3")
     parse_sprite("mm3out/lbut.vga", "test/out_mm3_wip", mode="mm3")
 
+    parse_sprite("mm3out/global.icn", "test/mm3_global_icn", mode="mm3")
+    parse_sprite("mm3out/start.icn", "test/mm3_start_icn", mode="mm3")
+    parse_sprite("mm3out/main.icn", "test/mm3_main_icn", mode="mm3")
+    parse_sprite("mm3out/scroll.icn", "test/mm3_scroll_icn", mode="mm3")
+
+    parse_sprite("mm3out/gargoyle.brd", "test/mm3_gargoyle_brd", mode="mm3")
+    parse_sprite("mm3out/bat.brd", "test/mm3_bat_brd", mode="mm3")
+    parse_sprite("mm3out/grabber.brd", "test/mm3_grabber_brd", mode="mm3")
+
+    parse_sprite("mm3out/frame.out", "test/mm3_frame_out", mode="mm3")
+
+
 
     # Usage
     # convert_xeen_sprite("002.ATT", "out_frames")

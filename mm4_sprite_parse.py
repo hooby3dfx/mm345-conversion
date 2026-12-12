@@ -230,16 +230,22 @@ if __name__ == "__main__":
     parse_sprite("mm3to4_out/TRNG1.TWN", "out_mm3to4_sprite_test", mode="xeen")
 
     # parse_sprite("ext_cld/d_63857.ccx", "test/out_mm4_wip", mode="xeen")
-    parse_sprite("ext_cld/d_64841.ccx", "test/out_mm4_wip", mode="xeen")
 
     parse_sprite("ext_drk/d_35769.ccx", "test/out_mm4_wip", mode="xeen")
 
-    parse_sprite("ext_drk/d_45076.ccx", "test/out_mm4_wip", mode="xeen")
 
     # parse_sprite("ext_cld/d_35769.ccx", "test/out_mm4_wip", mode="xeen")
     # parse_sprite("mm3to4_out/FECP.BRD", "test/out_mm4_wip", mode="xeen")
     # parse_sprite("mm3to4_out/d_35769.ccx", "test/out_mm4_wip", mode="xeen")
     parse_sprite("test/mm43_remap/fecp.brd", "test/out_mm4_wip", mode="xeen")
+
+    parse_sprite("ext_drk/d_63857.ccx", "test/mm4_global_icn", mode="xeen")
+    parse_sprite("ext_drk/d_45076.ccx", "test/mm4_bless_icn", mode="xeen")
+    parse_sprite("ext_drk/d_41000.ccx", "test/mm4_start_icn", mode="xeen")
+    parse_sprite("ext_drk/d_44227.ccx", "test/mm4_main_icn", mode="xeen")
+    parse_sprite("ext_drk/d_64841.ccx", "test/mm4_border_icn", mode="xeen")
+
+    parse_sprite("mm3to4_out/GLOBAL.ICN", "test/out_mm4_wip", mode="xeen")
 
 
     # parse_sprite("mm3to4_out/TOWN.GND", "out_mm3to4_sprite_test", mode="xeen")

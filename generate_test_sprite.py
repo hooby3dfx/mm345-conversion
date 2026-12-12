@@ -13,7 +13,7 @@ def generate_checkerboard_sprite(filename, width=100, height=100):
     x_off = 0
     y_off = 0
 
-    x_skip = 10
+    x_skip = 0
 
     cell_header = struct.pack("<HHHH",  x_off, width+x_skip, y_off, height)
 

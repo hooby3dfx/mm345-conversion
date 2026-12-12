@@ -16,6 +16,8 @@ from parse_monsters import parse_monsters
 from mm3to4_music_convert4 import convert_m_file
 from mm3to4_sound_convert import raw_to_voc
 from mm4_sprite_parse2 import parse_sprite2
+from generate_test_sprite import generate_checkerboard_sprite
+from sprite_surgery import extract_single_frame
 
 '''
 OK so here we go.
@@ -1000,9 +1002,9 @@ MM3_ICONS = [
 	'global.icn',#skip(frame ct)
 	'hpbars.icn',
 	'inn.icn',
-	'items.icn',#skip(frame ct)
+	# 'items.icn',#skip(frame ct)
 	'lloyds.icn',
-	'main.icn',#skip(frame ct)
+	# 'main.icn',#skip(frame ct)
 	'mouse.icn',#skip(frame ct)
 	'pow0.icn','pow10.icn','pow11.icn','pow12.icn',
 	'pow13.icn','pow14.icn','pow2.icn','pow3.icn',
@@ -1013,7 +1015,7 @@ MM3_ICONS = [
 	'sell.icn',
 	'start.icn',#skip(frame ct)
 	'train.icn',
-	'view.icn'
+	'view.icn',
 ]
 # MM3_ICONS = []
 
@@ -1060,11 +1062,7 @@ def convert_2d_graphics(in_dir, out_dir):
 			print(f"skipping icon {mm4_icon} ({mm4_frame_ct} frames)")
 
 
-	mm3_back = "back.raw" 
-	mm4_back = "BACK.RAW" 
-	mm4_hash = hash_filename(mm4_back)
-	copy_file(in_dir+"/"+mm3_back, out_dir+"/"+mm4_back)
-	copy_file(out_dir+"/"+mm4_back, out_dir+"/"+mm4_hash)
+	
 
 	mm3_create = "create.raw" 
 	mm4_create = "CREATE.RAW" 
@@ -1078,6 +1076,9 @@ def convert_2d_graphics(in_dir, out_dir):
 	convert_sprite_3to4(in_dir+"/"+mm3_dice, out_dir+"/"+mm4_dice)
 	copy_file(out_dir+"/"+mm4_dice, out_dir+"/"+mm4_hash)
 
+
+	convert_mm3_ui = False
+
 	#brd/border
 	#fecp.brd resistance indicators
 	#border.icn
@@ -1087,18 +1088,155 @@ def convert_2d_graphics(in_dir, out_dir):
 		"BLESS.ICN",
 		# "EQUIP.ICN",
 		"FECP.BRD",
-		
+
+		"ITEMS.ICN",
+		"QUEST.ICN",
+	]
+	MM4_PALETTE_SWAP_TILES = [
 		"TOWN.TIL",
 		"OUTDOOR.TIL",
 	]
+	MM4_PALETTE_SWAP_UI = [
+		"BORDER.ICN",
+		"GLOBAL.ICN",
+		"MAIN.ICN",
+		"MOUSE.ICN",
+		"RESTOREX.ICN",
+	]
+
+	MM4_PALETTE_SWAP_FILES+=MM4_PALETTE_SWAP_TILES
+
+	if not convert_mm3_ui:
+		MM4_PALETTE_SWAP_FILES+=MM4_PALETTE_SWAP_UI
+
 	for i in range(len(MM4_PALETTE_SWAP_FILES)):
 		mm4_hash = hash_filename(MM4_PALETTE_SWAP_FILES[i])
 		copy_file("ext_cld"+"/"+mm4_hash, out_dir+"/"+MM4_PALETTE_SWAP_FILES[i])
-		#def parse_sprite2(filepath, out_path, src_pal="mm4", dst_pal="mm3", is_mm3=False, remap_output=None):
 		parse_sprite2(out_dir+"/"+MM4_PALETTE_SWAP_FILES[i], None, src_pal="mm4", dst_pal="mm3", remap_output=out_dir+"/"+mm4_hash)
 
 
+	if convert_mm3_ui:
 
+		#TODO palette swap option for BACK.RAW
+		mm3_back = "back.raw" 
+		mm4_back = "BACK.RAW" 
+		mm4_hash = hash_filename(mm4_back)
+		copy_file(in_dir+"/"+mm3_back, out_dir+"/"+mm4_back)
+		copy_file(out_dir+"/"+mm4_back, out_dir+"/"+mm4_hash)
+
+		#main.icn
+		#keep mm3 frame 0-17
+		#18-19 are center gem button (mm3 global 12-13)
+		#20-31 are arrow buttons; turnL/up/turnR/left/down/right
+		mm3_main = "main.icn"
+		mm4_main = "MAIN.ICN"
+		mm4_hash = hash_filename(mm4_main)
+		mm3_global = "global.icn"
+		convert_sprite_3to4(in_dir+"/"+mm3_main, out_dir+"/"+mm4_main+"17a")
+
+		convert_sprite_3to4(in_dir+"/"+mm3_global, out_dir+"/"+mm4_main+"18", frame_number=12)
+		convert_sprite_3to4(in_dir+"/"+mm3_global, out_dir+"/"+mm4_main+"19", frame_number=13)
+		merge_mm4_optimized(out_dir+"/"+mm4_main+"17a", out_dir+"/"+mm4_main+"18", out_dir+"/"+mm4_main+"18a")
+		merge_mm4_optimized(out_dir+"/"+mm4_main+"18a", out_dir+"/"+mm4_main+"19", out_dir+"/"+mm4_main+"19a")
+
+		mm4_arrow = "check24x20.ccx"
+		generate_checkerboard_sprite(out_dir+"/"+mm4_arrow,24,20)
+		for i in range(12):
+			merge_mm4_optimized(out_dir+"/"+mm4_main+str(19+i)+"a", out_dir+"/"+mm4_arrow, out_dir+"/"+mm4_main+str(20+i)+"a")
+
+		copy_file(out_dir+"/"+mm4_main+"31a", out_dir+"/"+mm4_hash)
+
+
+		#border.icn
+		mm4_border = "BORDER.ICN"
+		mm4_hash = hash_filename(mm4_border)
+		mm4_face = "check10x10.ccx"
+		mm3_gargoyle_brd = "gargoyle.brd"
+		mm3_grabber_brd = "grabber.brd"
+		mm3_bat_brd = "bat.brd"
+		#0-7 left face (8 frames)
+		#8-15 right face (8 frames)
+		#16-27 left gargoyle (gargoyle.brd 12 frames)
+		#28-39 right lizard (grabber.brd 12 frames)
+		#40-51 top bat face (bat.brd 12 frames)
+		#52 right face narrow?
+		generate_checkerboard_sprite(out_dir+"/"+mm4_face,10,10)
+		copy_file(out_dir+"/"+mm4_face, out_dir+"/"+mm4_border+"0")
+		for i in range(15):
+			merge_mm4_optimized(out_dir+"/"+mm4_border+str(i), out_dir+"/"+mm4_face, out_dir+"/"+mm4_border+str(i+1))
+		
+		convert_sprite_3to4(in_dir+"/"+mm3_gargoyle_brd, out_dir+"/"+mm3_gargoyle_brd+"a")
+		convert_sprite_3to4(in_dir+"/"+mm3_grabber_brd, out_dir+"/"+mm3_grabber_brd+"a")
+		convert_sprite_3to4(in_dir+"/"+mm3_bat_brd, out_dir+"/"+mm3_bat_brd+"a")
+
+		merge_mm4_optimized(out_dir+"/"+mm4_border+str(15), out_dir+"/"+mm3_gargoyle_brd+"a", out_dir+"/"+mm4_border+"a")
+		merge_mm4_optimized(out_dir+"/"+mm4_border+"a", out_dir+"/"+mm3_grabber_brd+"a", out_dir+"/"+mm4_border+"b")
+		merge_mm4_optimized(out_dir+"/"+mm4_border+"b", out_dir+"/"+mm3_bat_brd+"a", out_dir+"/"+mm4_border+"c")
+		merge_mm4_optimized(out_dir+"/"+mm4_border+"c", out_dir+"/"+mm4_face, out_dir+"/"+mm4_border+"d")
+		copy_file(out_dir+"/"+mm4_border+"d", out_dir+"/"+mm4_hash)
+
+
+		#global.icn
+		#00 3d area border, 216x132					mm3 frame 01
+		#01-04 up/right/down/left mini map arrow	keep
+		#05 mm logo, 80x65							keep?
+		#06 mini map frame, 90x70					need something
+		#07 blank stone, 80x65						keep?
+		#08 char highlight 34x34					mm3 frame 02
+		#09-14 char borders (6) 34x34				mm3 frame 03-08
+		#15 grey 70x56								keep?
+		mm3_global = "global.icn"
+		mm4_global = "GLOBAL.ICN"
+		mm4_hash = hash_filename(mm4_global)
+		mm4_blank = "check1x1.ccx"
+		generate_checkerboard_sprite(out_dir+"/"+mm4_blank,1,1)
+		# mm4_map_frame = "check90x70.ccx"
+		# generate_checkerboard_sprite(out_dir+"/"+mm4_map_frame,90,70)
+
+		mm4_map_frame = "mm4_map_frame.ccx"
+		extract_single_frame("ext_cld"+"/"+mm4_hash, out_dir+"/"+mm4_global+"06x", frame_number=6)
+		#test changing the colors to one fixed color
+		parse_sprite2(out_dir+"/"+mm4_global+"06x", None, src_pal="mm4", dst_pal="test", remap_output=out_dir+"/"+mm4_map_frame)
+
+
+		convert_sprite_3to4(in_dir+"/"+mm3_global, out_dir+"/"+mm4_global+"00", frame_number=1)
+		convert_sprite_3to4(in_dir+"/"+mm3_global, out_dir+"/"+mm4_global+"05", frame_number=0)
+
+		merge_mm4_optimized(out_dir+"/"+mm4_global+"00", out_dir+"/"+mm4_blank, out_dir+"/"+mm4_global+"01a")
+		merge_mm4_optimized(out_dir+"/"+mm4_global+"01a", out_dir+"/"+mm4_blank, out_dir+"/"+mm4_global+"02a")
+		merge_mm4_optimized(out_dir+"/"+mm4_global+"02a", out_dir+"/"+mm4_blank, out_dir+"/"+mm4_global+"03a")
+		merge_mm4_optimized(out_dir+"/"+mm4_global+"03a", out_dir+"/"+mm4_blank, out_dir+"/"+mm4_global+"04a")
+
+		merge_mm4_optimized(out_dir+"/"+mm4_global+"04a", out_dir+"/"+mm4_global+"05", out_dir+"/"+mm4_global+"05a")
+		merge_mm4_optimized(out_dir+"/"+mm4_global+"05a", out_dir+"/"+mm4_map_frame, out_dir+"/"+mm4_global+"06a")
+		merge_mm4_optimized(out_dir+"/"+mm4_global+"06a", out_dir+"/"+mm4_global+"05", out_dir+"/"+mm4_global+"07a")
+
+		convert_sprite_3to4(in_dir+"/"+mm3_global, out_dir+"/"+mm4_global+"08", frame_number=2)
+		convert_sprite_3to4(in_dir+"/"+mm3_global, out_dir+"/"+mm4_global+"09", frame_number=3)
+		convert_sprite_3to4(in_dir+"/"+mm3_global, out_dir+"/"+mm4_global+"10", frame_number=4)
+		convert_sprite_3to4(in_dir+"/"+mm3_global, out_dir+"/"+mm4_global+"11", frame_number=5)
+		convert_sprite_3to4(in_dir+"/"+mm3_global, out_dir+"/"+mm4_global+"12", frame_number=6)
+		convert_sprite_3to4(in_dir+"/"+mm3_global, out_dir+"/"+mm4_global+"13", frame_number=7)
+		convert_sprite_3to4(in_dir+"/"+mm3_global, out_dir+"/"+mm4_global+"14", frame_number=8)
+
+		merge_mm4_optimized(out_dir+"/"+mm4_global+"07a", out_dir+"/"+mm4_global+"08", out_dir+"/"+mm4_global+"08a")
+		merge_mm4_optimized(out_dir+"/"+mm4_global+"08a", out_dir+"/"+mm4_global+"09", out_dir+"/"+mm4_global+"09a")
+		merge_mm4_optimized(out_dir+"/"+mm4_global+"09a", out_dir+"/"+mm4_global+"10", out_dir+"/"+mm4_global+"10a")
+		merge_mm4_optimized(out_dir+"/"+mm4_global+"10a", out_dir+"/"+mm4_global+"11", out_dir+"/"+mm4_global+"11a")
+		merge_mm4_optimized(out_dir+"/"+mm4_global+"11a", out_dir+"/"+mm4_global+"12", out_dir+"/"+mm4_global+"12a")
+		merge_mm4_optimized(out_dir+"/"+mm4_global+"12a", out_dir+"/"+mm4_global+"13", out_dir+"/"+mm4_global+"13a")
+		merge_mm4_optimized(out_dir+"/"+mm4_global+"13a", out_dir+"/"+mm4_global+"14", out_dir+"/"+mm4_global+"14a")
+		merge_mm4_optimized(out_dir+"/"+mm4_global+"14a", out_dir+"/"+mm4_blank, out_dir+"/"+mm4_global+"15a")
+
+		copy_file(out_dir+"/"+mm4_global+"15a", out_dir+"/"+mm4_hash)
+
+
+
+		#TODO replace various sprites that arent needed with blanks
+		#restorex (party backgrounds)
+		mm4_restorex = "RESTOREX.ICN"
+		mm4_hash = hash_filename(mm4_restorex)
+		generate_checkerboard_sprite(out_dir+"/"+mm4_hash,1,1)
 
 
 
@@ -1307,7 +1445,7 @@ def convert_media(in_dir, out_dir):
 		copy_file(out_dir+"/"+mm4_song, out_dir+"/"+mm4_hash)
 
 
-	#intro speech
+	#intro speech (wip)
 	sound_map = [
 		("s1.s", "CRODO1.VOC"),
 		("s2.s", "CRODO2.VOC"),
