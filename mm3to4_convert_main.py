@@ -16,6 +16,7 @@ from parse_monsters import parse_monsters
 from mm3to4_music_convert4 import convert_m_file
 from mm3to4_sound_convert import raw_to_voc
 from mm4_sprite_parse2 import parse_sprite2
+from mm4_sprite_parse2 import convert_palette_raw
 from generate_test_sprite import generate_checkerboard_sprite
 from sprite_surgery import extract_single_frame
 
@@ -1113,6 +1114,12 @@ def convert_2d_graphics(in_dir, out_dir):
 		mm4_hash = hash_filename(MM4_PALETTE_SWAP_FILES[i])
 		copy_file("ext_cld"+"/"+mm4_hash, out_dir+"/"+MM4_PALETTE_SWAP_FILES[i])
 		parse_sprite2(out_dir+"/"+MM4_PALETTE_SWAP_FILES[i], None, src_pal="mm4", dst_pal="mm3", remap_output=out_dir+"/"+mm4_hash)
+
+
+	mm4_back = "BACK.RAW" 
+	mm4_hash = hash_filename(mm4_back)
+	convert_palette_raw("ext_cld"+"/"+mm4_hash, out_dir+"/"+mm4_hash, src_pal="mm4", dst_pal="mm3")
+
 
 
 	if convert_mm3_ui:

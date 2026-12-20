@@ -106,6 +106,49 @@ def remap_special(mm3val):
     # SA_CURSE = 13, SA_PARALYZE = 14, SA_UNCONSCIOUS = 15,
     # SA_CONFUSE = 16, SA_BREAKWEAPON = 17, SA_WEAKEN = 18,
     # SA_ERADICATE = 19, SA_AGING = 20, SA_DEATH = 21, SA_STONE = 22
+    match mm3val:
+        case 0: #none
+            return 0
+        case 1: #poison
+            return 5
+        case 2: #sleep
+            return 9
+        case 3: #insanity
+            return 8
+        case 4: #disease
+            return 7
+        case 5: #confusion
+            return 16
+        case 6: #curse
+            return 13
+        case 7: #break armor
+            return 17
+        case 8: #weakness
+            return 18
+        case 9: #drain?
+            return 12
+        case 10: #paralysis
+            return 14
+        case 11: #aging
+            return 20
+        case 12: #unconscious
+            return 15
+        case 13: #eradicate
+            return 19
+        case 14: #stone
+            return 22
+        case 15: #death
+            return 21
+        case 16: #curse item
+            return 10
+
+        
+        case _:
+            print(f"remap_special unhandled mm3val: {mm3val}")
+            return 0
+
+
+
 
     #xeen damage type values:
     # DT_PHYSICAL = 0, DT_MAGICAL = 1, DT_FIRE = 2, DT_ELECTRICAL = 3,
@@ -114,6 +157,7 @@ def remap_special(mm3val):
     # DT_UNDEAD = 11, DT_BEASTMASTER = 12, DT_DRAGONSLEEP = 13,
     # DT_GOLEMSTOPPER = 14, DT_HYPNOTIZE = 15, DT_INSECT_SPRAY = 16,
     # DT_POISON_VOLLEY = 17, DT_MAGIC_ARROW = 18
+    
 
     return 0
 
@@ -141,6 +185,8 @@ def parse_variable_binary(filename):
                 if filename.endswith("MonAttP.dat") and i==16:
                     #crash if this is 0 for phase head???
                     values_raw.append(bytes([0x01]))
+                if filename.endswith("MonSpec.dat"):
+                    values_raw.append(bytes([remap_special([data[i]])]))
                 else:
                     values_raw.append(bytes([data[i]]))
         elif file_size == 180:

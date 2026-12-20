@@ -220,6 +220,26 @@ def parse_sprite2(filepath, out_path, src_pal="mm4", dst_pal="mm3", is_mm3=False
         img.save(os.path.join(out_path, f"frame_{i:02d}.png"))
     print(f"Done! Extracted {num_f} frames to {out_path}")
 
+
+def convert_palette_raw(in_path, out_path, src_pal="mm4", dst_pal="mm3"):
+
+    with open(in_path, "rb") as f:
+        data = f.read()
+
+    lut = build_palette_lut(src_pal, dst_pal)
+    mutable_data = bytearray(data)
+
+    for i in range(len(data)):
+        mutable_data[i] = lut[mutable_data[i]]
+
+    with open(out_path, "wb") as f:
+        f.write(mutable_data)
+
+    return
+
+
+
+
 # --- Usage Examples ---
 # 1. Extract PNGs normally:
 # parse_sprite("MON001.MON", "./extracted_frames", src_pal="mm4")
