@@ -1019,6 +1019,76 @@ MM3_ICONS = [
 	'view.icn',
 ]
 # MM3_ICONS = []
+MM4_PALETTE_SWAP_FILES = [
+
+	"FECP.BRD",
+
+
+	"AWARD.ICN",
+	# "BANK.ICN", #mm3
+	# "BANK2.ICN", #mm3
+	"BLESS.ICN",
+	# "BORDER.ICN", #ui
+	"BUY.ICN",
+	# "CAST.ICN", #mm3
+	# "CHARPOW.ICN", #mm3
+	"CHOICE.ICN",
+	"COMBAT.ICN",
+	# "CONFIRM.ICN", #mm3
+	# "CPANEL.ICN", #mm3
+	"CREATE.ICN",
+	"CREATE2.ICN",
+	# "ELEMENT.ICN", #mm3
+	# "EQUIP.ICN", #need to locate this file
+	# "ESC.ICN", #mm3
+	# "GLOBAL.ICN", #ui
+	# "HPBARS.ICN", #mm3
+	# "INN.ICN", #mm3
+	"ITEMS.ICN",
+	# "LLOYDS.ICN", #mm3
+	# "MAIN.ICN", #ui
+	# "MOUSE.ICN", #ui
+	# "POW0.ICN",
+	# "POW1.ICN",
+	# "POW10.ICN",
+	# "POW11.ICN",
+	# "POW12.ICN",
+	# "POW13.ICN",
+	# "POW14.ICN",
+	# "POW15.ICN",
+	# "POW2.ICN",
+	# "POW3.ICN",
+	# "POW4.ICN",
+	# "POW5.ICN",
+	# "POW6.ICN",
+	# "POW7.ICN",
+	# "POW8.ICN",
+	# "POW9.ICN",
+	"QUEST.ICN",
+	# "RESTOREX.ICN", #ui
+	# "SCROLL.ICN", #mm3
+	"SPELLFX.ICN",
+	"START.ICN",
+	"TAVERN.ICN",
+	# "TRAIN.ICN", #mm3
+	# "VIEW.ICN", #mm3
+]
+MM4_PALETTE_SWAP_TILES = [
+	"TOWN.TIL",
+	"OUTDOOR.TIL",
+]
+MM4_PALETTE_SWAP_UI = [
+	"BORDER.ICN",
+	"GLOBAL.ICN",
+	"MAIN.ICN",
+	"MOUSE.ICN",
+	"RESTOREX.ICN",
+]
+
+CONVERT_MM3_UI = False
+MM4_PALETTE_SWAP_FILES+=MM4_PALETTE_SWAP_TILES
+if not CONVERT_MM3_UI:
+	MM4_PALETTE_SWAP_FILES+=MM4_PALETTE_SWAP_UI
 
 
 def convert_2d_graphics(in_dir, out_dir):
@@ -1078,37 +1148,14 @@ def convert_2d_graphics(in_dir, out_dir):
 	copy_file(out_dir+"/"+mm4_dice, out_dir+"/"+mm4_hash)
 
 
-	convert_mm3_ui = False
 
 	#brd/border
 	#fecp.brd resistance indicators
-	#border.icn
 
 	#mm4 files to convert palettes on
-	MM4_PALETTE_SWAP_FILES = [
-		"BLESS.ICN",
-		# "EQUIP.ICN",
-		"FECP.BRD",
 
-		"ITEMS.ICN",
-		"QUEST.ICN",
-	]
-	MM4_PALETTE_SWAP_TILES = [
-		"TOWN.TIL",
-		"OUTDOOR.TIL",
-	]
-	MM4_PALETTE_SWAP_UI = [
-		"BORDER.ICN",
-		"GLOBAL.ICN",
-		"MAIN.ICN",
-		"MOUSE.ICN",
-		"RESTOREX.ICN",
-	]
 
-	MM4_PALETTE_SWAP_FILES+=MM4_PALETTE_SWAP_TILES
-
-	if not convert_mm3_ui:
-		MM4_PALETTE_SWAP_FILES+=MM4_PALETTE_SWAP_UI
+	
 
 	for i in range(len(MM4_PALETTE_SWAP_FILES)):
 		mm4_hash = hash_filename(MM4_PALETTE_SWAP_FILES[i])
@@ -1122,7 +1169,7 @@ def convert_2d_graphics(in_dir, out_dir):
 
 
 
-	if convert_mm3_ui:
+	if CONVERT_MM3_UI:
 
 		#TODO palette swap option for BACK.RAW
 		mm3_back = "back.raw" 

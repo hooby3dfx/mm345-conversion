@@ -70,8 +70,9 @@ class MMTranscoder:
                 mm3_off = struct.unpack("<H", data[dp:dp+2])[0]
                 dp += 2
             else:
-                mm3_off = data[dp]
-                dp += 2
+                #vskip
+                mm3_off = 1
+                # dp += 2
 
             self.log(f"mm3_len {mm3_len} mm3_off {mm3_off}")
             if y_start > y_ptr:
@@ -88,7 +89,7 @@ class MMTranscoder:
                     # wait = input("MM3 VEND - Press Enter to continue.")
                     break
                 self.log(f"vskip {mm3_off}")
-                new_cell.extend([0, mm3_off]) # MM4 V-Skip
+                new_cell.extend([0, mm3_off-1]) # MM4 V-Skip
                 y_ptr += mm3_off
                 continue
 

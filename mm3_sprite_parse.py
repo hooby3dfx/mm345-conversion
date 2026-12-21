@@ -37,13 +37,16 @@ def decompress_cell(data, offset, is_mm3=False):
             dp += 2
             if line_len == 0: # MM3 vertical skip
                 if dp < len(data):
-                    print(f"vskip {data[dp]}")
-                    if data[dp]:
-                        y_pos += data[dp]
-                        dp += 2
-                    else:
-                        print("ZERO VSKIP, STOPPING")
-                        break
+                    # vskip = struct.unpack("<H", data[dp:dp+2])[0]
+                    # print(f"vskip {vskip}")
+                    # if vskip==0:
+                    #     print(
+                    #         f"[DEBUG] MM3 zero-skip at dp=0x{dp-2:04X} "
+                    #         f"y_pos={y_pos}/{total_h} | next 12 bytes: {data[dp+2:dp+14].hex(' ')}"
+                    #     )
+                    # y_pos += vskip+1
+                    # dp += 2
+                    y_pos += 1
                 continue
             line_end = dp + line_len
             line_x_off = struct.unpack("<H", data[dp:dp+2])[0]
@@ -381,6 +384,10 @@ if __name__ == "__main__":
     parse_sprite("mm3out/grabber.brd", "test/mm3_grabber_brd", mode="mm3")
 
     parse_sprite("mm3out/frame.out", "test/mm3_frame_out", mode="mm3")
+
+    parse_sprite("mm3out/goblin.mon", "test/mm3_goblin_mon", mode="mm3")
+    # parse_sprite("mm3out/troll.mon", "test/mm3_troll_mon", mode="mm3")
+    parse_sprite("mm3out/skel.mon", "test/mm3_skel_mon", mode="mm3")
 
 
 

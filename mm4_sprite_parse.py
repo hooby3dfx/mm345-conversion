@@ -49,7 +49,7 @@ def decompress_cell(data, offset, is_mm3=False):
             dp += 1
             if line_len == 0: # Xeen vertical skip
                 print(f"mm4 lines skipping: {data[dp]}")
-                y_pos += data[dp]
+                y_pos += data[dp]+1
                 dp += 1
                 continue
             line_end = dp + line_len

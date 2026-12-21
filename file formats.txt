@@ -341,13 +341,14 @@ Gameplay items:
 -NPC offering skill causing crash (ex. cartography in fountain head) ✅
 -guild membership ✅
 -cyclops cavern - no objects/ceiling ✅
--healthbar/attack icn sprite randomly incorrect ⚠️
+-healthbar/attack icn sprite randomly incorrect ✅
 -wildabar cavern skull monster freeze on attack ✅
 -ground sprites - snow/sand ground sprite showing as road (frozen isles) ✅
 -gong object sprite swap ✅
 -ring item coming as cape ⚠️
 -some scripts not giving item (ex temple of moo skeletons) [seems like spells]
 -some scripts giving wrong effect (well near fountain head) ✅
+-exit from tavern/create drops in wrong location (due to TAVERN_EXIT_LIST) ⚠️
 
 
 Crashes (DOS):
